@@ -1,244 +1,398 @@
-<!DOCTYPE html>
+<!DOCTYPE HTML>
 <html lang="zh-CN">
+
+
 <head>
-  <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width">
-<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+    <meta charset="utf-8">
+    <meta name="keywords" content="Python 数据清洗实践记录, 博客, Hexo, 学习笔记, 技术分享">
+    <meta name="description" content="1. 数据清洗过程原始表 96,399 行、11 列，清洗后 64,028 行、9 列。主要工作有七项：
 
-  <link rel="apple-touch-icon" sizes="180x180" href="/img/avatar.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon.png">
-  <link rel="mask-icon" href="/img/favicon.png" color="#222">
-
-<link rel="stylesheet" href="/css/main.css">
-
-
-
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
-
-<script class="next-config" data-name="main" type="application/json">{"hostname":"1928-sys.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"always","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"flat"},"fold":{"enable":false,"height":500},"language":true},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"}}</script><script src="/js/config.js" defer></script>
-
-    <meta name="description" content="一次用 Python 清洗上海餐饮门店数据的实践：从 96,399 行、11 列到 64,028 行、9 列。">
-<meta property="og:type" content="article">
-<meta property="og:title" content="Python 数据清洗实践记录">
-<meta property="og:url" content="https://1928-sys.github.io/2026/12/22/Python%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97%E5%AE%9E%E8%B7%B5%E8%AE%B0%E5%BD%95/index.html">
-<meta property="og:site_name" content="Wze 的博客">
-<meta property="og:description" content="一次用 Python 清洗上海餐饮门店数据的实践：从 96,399 行、11 列到 64,028 行、9 列。">
-<meta property="og:locale" content="zh_CN">
-<meta property="article:published_time" content="2026-12-22T10:20:00.000Z">
-<meta property="article:modified_time" content="2026-12-22T10:12:11.776Z">
-<meta property="article:author" content="wze">
-<meta property="article:tag" content="Python">
-<meta property="article:tag" content="劳动教育">
-<meta property="article:tag" content="数据清洗">
-<meta name="twitter:card" content="summary">
+删除无用列：城市 全是“上海市”，评级 全为空，两列直接删除，字段由 11 列降为 9 列。
+去掉首尾空格：行政区 有 96,255">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="renderer" content="webkit|ie-stand|ie-comp">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="referrer" content="no-referrer-when-downgrade">
+    <!-- Global site tag (gtag.js) - Google Analytics -->
 
 
-<link rel="canonical" href="https://1928-sys.github.io/2026/12/22/Python%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97%E5%AE%9E%E8%B7%B5%E8%AE%B0%E5%BD%95/">
+    <title>Python 数据清洗实践记录 | Wze 的博客</title>
+    <link rel="icon" type="image/png" href="/img/favicon.png">
+    
 
 
-<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://1928-sys.github.io/2026/12/22/Python%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97%E5%AE%9E%E8%B7%B5%E8%AE%B0%E5%BD%95/","path":"2026/12/22/Python数据清洗实践记录/","title":"Python 数据清洗实践记录"}</script>
+    <!-- bg-cover style     -->
 
-<script class="next-config" data-name="calendar" type="application/json">""</script>
-<title>Python 数据清洗实践记录 | Wze 的博客</title>
+
+
+<link rel="stylesheet" type="text/css" href="/libs/awesome/css/all.min.css">
+<link rel="stylesheet" type="text/css" href="/libs/materialize/materialize.min.css">
+<link rel="stylesheet" type="text/css" href="/libs/aos/aos.css">
+<link rel="stylesheet" type="text/css" href="/libs/animate/animate.min.css">
+<link rel="stylesheet" type="text/css" href="/libs/lightGallery/css/lightgallery.min.css">
+<link rel="stylesheet" type="text/css" href="/css/matery.css">
+<link rel="stylesheet" type="text/css" href="/css/my.css">
+<link rel="stylesheet" type="text/css" href="/css/dark.css" media="none" onload="if(media!='all')media='all'">
+
+
+
+
+    <link rel="stylesheet" href="/libs/tocbot/tocbot.css">
+    <link rel="stylesheet" href="/css/post.css">
+
+
+
+
+    
+
+
+
+    <script src="/libs/jquery/jquery-3.6.0.min.js"></script>
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+    <header class="navbar-fixed">
+    <nav id="headNav" class="bg-color nav-transparent">
+        <div id="navContainer" class="nav-wrapper container">
+            <div class="brand-logo">
+                <a href="/" class="waves-effect waves-light">
+                    
+                    <img src="/img/avatar.png" class="logo-img" alt="LOGO">
+                    
+                    <span class="logo-span">Wze 的博客</span>
+                </a>
+            </div>
+            
+
+<a href="#" data-target="mobile-nav" class="sidenav-trigger button-collapse"><i class="fas fa-bars"></i></a>
+<ul class="right nav-menu">
   
-
-
-
-
-
-
-
-
-  
-<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
-
-  
-
-
-
-
-
-
-  
-
-
-
-
-
-  <noscript>
-    <link rel="stylesheet" href="/css/noscript.css">
-  </noscript>
-</head>
-
-<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
-  <div class="headband"></div>
-
-  <main class="main">
-    <div class="column">
-      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
-  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
-  </div>
-
-  <div class="site-meta">
-
-    <a href="/" class="brand" rel="start">
-      <i class="logo-line"></i>
-      <p class="site-title">Wze 的博客</p>
-      <i class="logo-line"></i>
+  <li class="hide-on-med-and-down nav-item">
+    
+    <a href="/" class="waves-effect waves-light">
+      
+      <i class="fas fa-home" style="zoom: 0.6;"></i>
+      
+      <span>首页</span>
     </a>
-      <p class="site-subtitle" itemprop="description">记录学习与生活</p>
-  </div>
+    
+  </li>
+  
+  <li class="hide-on-med-and-down nav-item">
+    
+    <a href="/tags" class="waves-effect waves-light">
+      
+      <i class="fas fa-tags" style="zoom: 0.6;"></i>
+      
+      <span>标签</span>
+    </a>
+    
+  </li>
+  
+  <li class="hide-on-med-and-down nav-item">
+    
+    <a href="/categories" class="waves-effect waves-light">
+      
+      <i class="fas fa-bookmark" style="zoom: 0.6;"></i>
+      
+      <span>分类</span>
+    </a>
+    
+  </li>
+  
+  <li class="hide-on-med-and-down nav-item">
+    
+    <a href="/archives" class="waves-effect waves-light">
+      
+      <i class="fas fa-archive" style="zoom: 0.6;"></i>
+      
+      <span>归档</span>
+    </a>
+    
+  </li>
+  
+  <li class="hide-on-med-and-down nav-item">
+    
+    <a href="/about" class="waves-effect waves-light">
+      
+      <i class="fas fa-user-circle" style="zoom: 0.6;"></i>
+      
+      <span>关于</span>
+    </a>
+    
+  </li>
+  
+  <li>
+    <a href="#searchModal" class="modal-trigger waves-effect waves-light">
+      <i id="searchIcon" class="fas fa-search" title="搜索" style="zoom: 0.85;"></i>
+    </a>
+  </li>
+  <li>
+    <a href="javascript:;" class="waves-effect waves-light" onclick="switchNightMode()" title="深色/浅色模式" >
+      <i id="sum-moon-icon" class="fas fa-sun" style="zoom: 0.85;"></i>
+    </a>
+  </li>
+</ul>
 
-  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
-      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
-  </div>
+
+<div id="mobile-nav" class="side-nav sidenav">
+
+    <div class="mobile-head bg-color">
+        
+        <img src="/img/avatar.png" class="logo-img circle responsive-img">
+        
+        <div class="logo-name">Wze 的博客</div>
+        <div class="logo-desc">
+            
+            一个用来记录学习笔记、技术总结与生活随笔的个人博客。
+            
+        </div>
+    </div>
+
+    <ul class="menu-list mobile-menu-list">
+        
+        <li class="m-nav-item">
+	  
+		<a href="/" class="waves-effect waves-light">
+			
+			    <i class="fa-fw fas fa-home"></i>
+			
+			首页
+		</a>
+          
+        </li>
+        
+        <li class="m-nav-item">
+	  
+		<a href="/tags" class="waves-effect waves-light">
+			
+			    <i class="fa-fw fas fa-tags"></i>
+			
+			标签
+		</a>
+          
+        </li>
+        
+        <li class="m-nav-item">
+	  
+		<a href="/categories" class="waves-effect waves-light">
+			
+			    <i class="fa-fw fas fa-bookmark"></i>
+			
+			分类
+		</a>
+          
+        </li>
+        
+        <li class="m-nav-item">
+	  
+		<a href="/archives" class="waves-effect waves-light">
+			
+			    <i class="fa-fw fas fa-archive"></i>
+			
+			归档
+		</a>
+          
+        </li>
+        
+        <li class="m-nav-item">
+	  
+		<a href="/about" class="waves-effect waves-light">
+			
+			    <i class="fa-fw fas fa-user-circle"></i>
+			
+			关于
+		</a>
+          
+        </li>
+        
+        
+        <li><div class="divider"></div></li>
+        <li>
+            <a href="https://github.com/1928-sys" class="waves-effect waves-light" target="_blank">
+                <i class="fab fa-github-square fa-fw"></i>GitHub
+            </a>
+        </li>
+        
+    </ul>
 </div>
 
 
+        </div>
 
-<nav class="site-nav">
-  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档<span class="badge">3</span></a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th-large fa-fw"></i>分类<span class="badge">2</span></a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签<span class="badge">6</span></a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li>
-  </ul>
-</nav>
+        
+            <style>
+    .nav-transparent .github-corner {
+        display: none !important;
+    }
 
+    .github-corner {
+        position: absolute;
+        z-index: 10;
+        top: 0;
+        right: 0;
+        border: 0;
+        transform: scale(1.1);
+    }
 
+    .github-corner svg {
+        color: #0f9d58;
+        fill: #fff;
+        height: 64px;
+        width: 64px;
+    }
 
+    .github-corner:hover .octo-arm {
+        animation: a 0.56s ease-in-out;
+    }
+
+    .github-corner .octo-arm {
+        animation: none;
+    }
+
+    @keyframes a {
+        0%,
+        to {
+            transform: rotate(0);
+        }
+        20%,
+        60% {
+            transform: rotate(-25deg);
+        }
+        40%,
+        80% {
+            transform: rotate(10deg);
+        }
+    }
+</style>
+
+<a href="https://github.com/1928-sys" class="github-corner tooltipped hide-on-med-and-down" target="_blank"
+   data-tooltip="GitHub" data-position="left" data-delay="50">
+    <svg viewBox="0 0 250 250" aria-hidden="true">
+        <path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path>
+        <path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2"
+              fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path>
+        <path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z"
+              fill="currentColor" class="octo-body"></path>
+    </svg>
+</a>
+        
+    </nav>
 
 </header>
+
+    
+
+
+
+<div class="bg-cover pd-header post-cover" style="background-image: url('/medias/featureimages/8.jpg')">
+    <div class="container" style="right: 0px;left: 0px;">
+        <div class="row">
+            <div class="col s12 m12 l12">
+                <div class="brand">
+                    <h1 class="description center-align post-title">Python 数据清洗实践记录</h1>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+<main class="post-container content">
+
+    
+    <div class="row">
+    <div id="main-content" class="col s12 m12 l9">
+        <!-- 文章内容详情 -->
+<div id="artDetail">
+    <div class="card">
+        <div class="card-content article-info">
+            <div class="row tag-cate">
+                <div class="col s7">
+                    
+                    <div class="article-tag">
+                        
+                            <a href="/tags/Python/">
+                                <span class="chip bg-color">Python</span>
+                            </a>
+                        
+                            <a href="/tags/%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97/">
+                                <span class="chip bg-color">数据清洗</span>
+                            </a>
+                        
+                            <a href="/tags/%E5%8A%B3%E5%8A%A8%E6%95%99%E8%82%B2/">
+                                <span class="chip bg-color">劳动教育</span>
+                            </a>
+                        
+                    </div>
+                    
+                </div>
+                <div class="col s5 right-align">
+                    
+                    <div class="post-cate">
+                        <i class="fas fa-bookmark fa-fw icon-category"></i>
+                        
+                            <a href="/categories/%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/" class="post-category">
+                                数据分析
+                            </a>
+                        
+                    </div>
+                    
+                </div>
+            </div>
+
+            <div class="post-info">
+                
+                <div class="post-date info-break-policy">
+                    <i class="far fa-calendar-minus fa-fw"></i>发布日期:&nbsp;&nbsp;
+                    2026-12-22
+                </div>
+                
+
+                
+                <div class="post-date info-break-policy">
+                    <i class="far fa-calendar-check fa-fw"></i>更新日期:&nbsp;&nbsp;
+                    2026-12-22
+                </div>
+                
+
+                
+                <div class="info-break-policy">
+                    <i class="far fa-file-word fa-fw"></i>文章字数:&nbsp;&nbsp;
+                    2.8k
+                </div>
+                
+
+                
+                <div class="info-break-policy">
+                    <i class="far fa-clock fa-fw"></i>阅读时长:&nbsp;&nbsp;
+                    13 分
+                </div>
+                
+
+                
+            </div>
+        </div>
+        <hr class="clearfix">
+
         
-  
-  <aside class="sidebar">
+        <!-- 是否加载使用自带的 prismjs. -->
+        <link rel="stylesheet" href="/libs/prism/prism.min.css">
+        
 
-    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
-      <ul class="sidebar-nav">
-        <li class="sidebar-nav-toc">
-          文章目录
-        </li>
-        <li class="sidebar-nav-overview">
-          站点概览
-        </li>
-      </ul>
+        
 
-      <div class="sidebar-panel-container">
-        <!--noindex-->
-        <div class="post-toc-wrap sidebar-panel">
-            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97%E8%BF%87%E7%A8%8B"><span class="nav-number">1.</span> <span class="nav-text">1. 数据清洗过程</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E6%89%8B%E5%B7%A5%E4%B8%8E%E8%87%AA%E5%8A%A8%E5%8C%96%E6%B8%85%E6%B4%97%E7%9A%84%E6%AF%94%E8%BE%83"><span class="nav-number">2.</span> <span class="nav-text">2. 手工与自动化清洗的比较</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E5%8A%B3%E5%8A%A8%E4%BB%B7%E5%80%BC%E6%80%9D%E8%80%83"><span class="nav-number">3.</span> <span class="nav-text">3. 劳动价值思考</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E6%B8%85%E6%B4%97%E5%89%8D%E6%A0%B7%E4%BE%8B"><span class="nav-number">4.</span> <span class="nav-text">4. 清洗前样例</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#5-%E6%B8%85%E6%B4%97%E5%90%8E%E6%A0%B7%E4%BE%8B"><span class="nav-number">5.</span> <span class="nav-text">5. 清洗后样例</span></a></li></ol></div>
-        </div>
-        <!--/noindex-->
-
-        <div class="site-overview-wrap sidebar-panel">
-          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
-    <img class="site-author-image" itemprop="image" alt="wze"
-      src="/img/avatar.png">
-  <p class="site-author-name" itemprop="name">wze</p>
-  <div class="site-description" itemprop="description">一个用来记录学习笔记、技术总结与生活随笔的个人博客。</div>
-</div>
-<div class="site-state-wrap animated">
-  <nav class="site-state">
-      <div class="site-state-item site-state-posts">
-        <a href="/archives/">
-          <span class="site-state-item-count">3</span>
-          <span class="site-state-item-name">日志</span>
-        </a>
-      </div>
-      <div class="site-state-item site-state-categories">
-          <a href="/categories/">
-        <span class="site-state-item-count">2</span>
-        <span class="site-state-item-name">分类</span></a>
-      </div>
-      <div class="site-state-item site-state-tags">
-          <a href="/tags/">
-        <span class="site-state-item-count">6</span>
-        <span class="site-state-item-name">标签</span></a>
-      </div>
-  </nav>
-</div>
-  <div class="links-of-author animated">
-      <span class="links-of-author-item">
-        <a href="https://github.com/1928-sys" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;1928-sys" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
-      </span>
-      <span class="links-of-author-item">
-        <a href="mailto:19298927408@163.com" title="E-Mail → mailto:19298927408@163.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
-      </span>
-  </div>
-
-        </div>
-      </div>
-    </div>
-
-    
-  </aside>
-
-
-    </div>
-
-    <div class="main-inner post posts-expand">
-
-
-  
-
-
-<div class="post-block">
-  
-  
-
-  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
-    <link itemprop="mainEntityOfPage" href="https://1928-sys.github.io/2026/12/22/Python%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97%E5%AE%9E%E8%B7%B5%E8%AE%B0%E5%BD%95/">
-
-    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
-      <meta itemprop="image" content="/img/avatar.png">
-      <meta itemprop="name" content="wze">
-    </span>
-
-    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
-      <meta itemprop="name" content="Wze 的博客">
-      <meta itemprop="description" content="一个用来记录学习笔记、技术总结与生活随笔的个人博客。">
-    </span>
-
-    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
-      <meta itemprop="name" content="Python 数据清洗实践记录 | Wze 的博客">
-      <meta itemprop="description" content="一次用 Python 清洗上海餐饮门店数据的实践：从 96,399 行、11 列到 64,028 行、9 列。">
-    </span>
-      <header class="post-header">
-        <h1 class="post-title" itemprop="name headline">
-          Python 数据清洗实践记录
-        </h1>
-
-        <div class="post-meta-container">
-          <div class="post-meta">
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-calendar"></i>
-      </span>
-      <span class="post-meta-item-text">发表于</span>
-      
-
-      <time title="创建时间：2026-12-22 18:20:00 / 修改时间：18:12:11" itemprop="dateCreated datePublished" datetime="2026-12-22T18:20:00+08:00">2026-12-22</time>
-    </span>
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-folder"></i>
-      </span>
-      <span class="post-meta-item-text">分类于</span>
-        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
-          <a href="/categories/%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/" itemprop="url" rel="index"><span itemprop="name">数据分析</span></a>
-        </span>
-    </span>
-
-  
-</div>
-
-            <div class="post-description">一次用 Python 清洗上海餐饮门店数据的实践：从 96,399 行、11 列到 64,028 行、9 列。</div>
-        </div>
-      </header>
-
-    
-    
-    
-    <div class="post-body" itemprop="articleBody"><h2 id="1-数据清洗过程"><a href="#1-数据清洗过程" class="headerlink" title="1. 数据清洗过程"></a>1. 数据清洗过程</h2><p>原始表 96,399 行、11 列，清洗后 64,028 行、9 列。主要工作有七项：</p>
+        <div class="card-content article-card-content">
+            <div id="articleContent">
+                <h2 id="1-数据清洗过程"><a href="#1-数据清洗过程" class="headerlink" title="1. 数据清洗过程"></a>1. 数据清洗过程</h2><p>原始表 96,399 行、11 列，清洗后 64,028 行、9 列。主要工作有七项：</p>
 <ol>
 <li><strong>删除无用列</strong>：<code>城市</code> 全是“上海市”，<code>评级</code> 全为空，两列直接删除，字段由 11 列降为 9 列。</li>
 <li><strong>去掉首尾空格</strong>：<code>行政区</code> 有 96,255 行带前导空格（形如 <code>&quot; 浦东新区&quot;</code>），统一去除，避免同一区被拆成两组。</li>
@@ -282,79 +436,754 @@
 <h2 id="3-劳动价值思考"><a href="#3-劳动价值思考" class="headerlink" title="3. 劳动价值思考"></a>3. 劳动价值思考</h2><p>数据清洗处在“出结果”之前，最容易被忽略，但正是这 3 万多行的删、改、校，才让剩下的 64,028 条记录能够被统计和比较。这份数据背后叠着两重劳动：一重是一线人员的原始录入与采集，难免留下空格、缺项和错写的坐标；另一重是清洗与整理，把粗糙的材料核对、统一口径后交给下一道工序。两者都是实实在在的劳动，不该因为琐碎、重复就被低看。</p>
 <p>自动化没有取消劳动，只是改变了劳动的内容：空格、格式、越界这类排查交给程序，又快又不会看漏；而“0 分算缺失、人均消费的 0 要保留”这类规则，仍要靠人结合业务来判断。清洗也远非一劳永逸，数据里还留着已撤销的闸北区、卢湾区，人均消费最高到 6,309 元。作为学生，在数据这一环练出的耐心与严谨，其实也是在尊重原始记录背后的每一位劳动者。</p>
 <h2 id="4-清洗前样例"><a href="#4-清洗前样例" class="headerlink" title="4. 清洗前样例"></a>4. 清洗前样例</h2><p><code>上海餐饮数据.csv</code> 的原始记录，保留原始空格与空值，可看到 <code>行政区</code> 的前导空格和每行末尾为空的 <code>评级</code>：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br></pre></td><td class="code"><pre><span class="line">类别,行政区,点评数,口味,环境,服务,人均消费,城市,Lng,Lat,评级</span><br><span class="line">烧烤, 浦东新区,176,8,8.6,7.9,124,上海市,121.9678597,30.88447665,</span><br><span class="line">美食, 闵行区,2,6.1,6.5,6.3,0,上海市,121.9677809,30.88381825,</span><br><span class="line">粤菜, 浦东新区,141,6.7,7.2,6.6,141,上海市,121.933142,30.89322409,</span><br><span class="line">海鲜, 浦东新区,76,7.2,7.2,7.3,148,上海市,121.9260623,30.89986826,</span><br><span class="line">烧烤, 浦东新区,600,7.2,7.6,7,143,上海市,121.9258774,30.90109977,</span><br><span class="line">本菜, 嘉定区,69,8.2,8.9,8.4,66,上海市,121.925866,30.90638367,</span><br><span class="line">本菜, 嘉定区,69,8.2,8.9,8.4,66,上海市,121.925866,30.90638367,</span><br><span class="line">浙菜, 浦东新区,21,7,7,6.9,146,上海市,121.9235668,30.90046394,</span><br><span class="line">海鲜, 浦东新区,46,6.1,6.2,6,77,上海市,121.9226238,30.89948559,</span><br><span class="line">烧烤, 浦东新区,4,6.9,6.9,6.9,0,上海市,121.9225918,30.89900991,</span><br><span class="line">浙菜, 浦东新区,54,7.1,7.1,7,50,上海市,121.9225027,30.90187732,</span><br><span class="line">快餐, 浦东新区,50,6.8,7,6.9,31,上海市,121.9220313,30.89896156,</span><br><span class="line">西餐, 浦东新区,1321,8.5,8.3,7.8,70,上海市,121.9218625,30.89883681,</span><br><span class="line">西餐, 浦东新区,1321,8.5,8.3,7.8,70,上海市,121.9218625,30.89883681,</span><br><span class="line">西餐, 浦东新区,636,7.6,9.1,8,68,上海市,121.921295,30.89840868,</span><br><span class="line">西餐, 浦东新区,636,7.6,9.1,8,68,上海市,121.921295,30.89840868,</span><br><span class="line">西餐, 浦东新区,4,7.1,7.1,7.1,0,上海市,121.921241,30.89865659,</span><br><span class="line">粤菜, 浦东新区,1421,7.4,7.7,7.5,108,上海市,121.9211199,30.90117024,</span><br><span class="line">料理, 浦东新区,251,7.7,7.4,7.8,83,上海市,121.9209531,30.90110145,</span><br><span class="line">海鲜, 浦东新区,336,7.5,7.5,7.3,121,上海市,121.9207952,30.90122055,</span><br><span class="line">疆菜, 浦东新区,1,6.9,6.9,6.9,0,上海市,121.9206714,30.90034319,</span><br><span class="line">北菜, 浦东新区,0,0,0,0,0,上海市,121.9205592,30.90399516,</span><br><span class="line">北菜, 浦东新区,0,0,0,0,0,上海市,121.9205592,30.90399516,</span><br><span class="line">浙菜, 浦东新区,302,7.2,7,6.8,75,上海市,121.9204545,30.90105999,</span><br><span class="line">美食, 浦东新区,1,7.2,6.8,6.8,0,上海市,121.9204545,30.90086311,</span><br><span class="line">快餐, 浦东新区,10,7.5,7.5,7.6,0,上海市,121.9204375,30.90050434,</span><br><span class="line">浙菜, 浦东新区,243,7.9,7.5,7.3,64,上海市,121.9203087,30.89958501,</span><br><span class="line">啡厅, 浦东新区,121,6.6,6.9,6.6,55,上海市,121.9202718,30.89926423,</span><br><span class="line">快餐, 浦东新区,41,6.5,6.5,6.5,28,上海市,121.9202159,30.89828986,</span><br><span class="line">料理, 浦东新区,62,7.7,7.7,7.7,92,上海市,121.9202128,30.89952614,</span><br><span class="line">粤菜, 浦东新区,115,6.2,6.3,6.4,77,上海市,121.9202088,30.89910439,</span><br><span class="line">火锅, 浦东新区,259,6.8,6.9,6.8,92,上海市,121.9201878,30.89908143,</span><br><span class="line">湘菜, 浦东新区,606,7.2,7.3,7.2,64,上海市,121.920108,30.89787322,</span><br><span class="line">浙菜, 浦东新区,335,6.9,7.2,7.1,78,上海市,121.9197896,30.9052402,</span><br><span class="line">啡厅, 浦东新区,13,7.5,7.5,7.5,0,上海市,121.9178506,30.88596736,</span><br><span class="line">本菜, 浦东新区,0,0,0,0,0,上海市,121.9176016,30.88743572,</span><br><span class="line">美食, 浦东新区,4,7.4,7.2,7.4,0,上海市,121.9170283,30.88354151,</span><br><span class="line">海鲜, 浦东新区,43,7.3,7.3,7.4,95,上海市,121.9166172,30.88732165,</span><br><span class="line">粤菜, 浦东新区,0,0,0,0,0,上海市,121.9166053,30.88634623,</span><br><span class="line">海鲜, 浦东新区,9,7.4,7.6,7.6,0,上海市,121.9165933,30.88731568,</span><br><span class="line">快餐, 浦东新区,6,7.7,7.4,7.7,0,上海市,121.9161286,30.88655751,</span><br><span class="line">疆菜, 浦东新区,4,6,6,6,0,上海市,121.9161286,30.88655751,</span><br><span class="line">美食, 浦东新区,19,7,6.9,7,52,上海市,121.9158999,30.88454487,</span><br><span class="line">川菜, 浦东新区,8,7.2,7.2,7.3,0,上海市,121.9158867,30.88721432,</span><br><span class="line">火锅, 浦东新区,483,8.4,8.3,8.4,94,上海市,121.9158867,30.88721432,</span><br><span class="line">火锅, 浦东新区,9,7.4,7.1,7.1,0,上海市,121.9158867,30.88721432,</span><br><span class="line">助餐, 浦东新区,60,7,7.7,7.6,282,上海市,121.9158867,30.88721432,</span><br><span class="line">烧烤, 浦东新区,0,0,0,0,0,上海市,121.9158867,30.88721432,</span><br><span class="line">美食, 浦东新区,13,7.5,7.5,7.5,0,上海市,121.9158867,30.88721432,</span><br><span class="line">啡厅, 浦东新区,166,7,7.6,6.9,81,上海市,121.9158867,30.88721432,</span><br></pre></td></tr></table></figure>
+<pre class="line-numbers language-csv" data-language="csv"><code class="language-csv"><span class="token value">类别</span><span class="token punctuation">,</span><span class="token value">行政区</span><span class="token punctuation">,</span><span class="token value">点评数</span><span class="token punctuation">,</span><span class="token value">口味</span><span class="token punctuation">,</span><span class="token value">环境</span><span class="token punctuation">,</span><span class="token value">服务</span><span class="token punctuation">,</span><span class="token value">人均消费</span><span class="token punctuation">,</span><span class="token value">城市</span><span class="token punctuation">,</span><span class="token value">Lng</span><span class="token punctuation">,</span><span class="token value">Lat</span><span class="token punctuation">,</span><span class="token value">评级</span>
+<span class="token value">烧烤</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">176</span><span class="token punctuation">,</span><span class="token value">8</span><span class="token punctuation">,</span><span class="token value">8.6</span><span class="token punctuation">,</span><span class="token value">7.9</span><span class="token punctuation">,</span><span class="token value">124</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9678597</span><span class="token punctuation">,</span><span class="token value">30.88447665</span><span class="token punctuation">,</span>
+<span class="token value">美食</span><span class="token punctuation">,</span><span class="token value"> 闵行区</span><span class="token punctuation">,</span><span class="token value">2</span><span class="token punctuation">,</span><span class="token value">6.1</span><span class="token punctuation">,</span><span class="token value">6.5</span><span class="token punctuation">,</span><span class="token value">6.3</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9677809</span><span class="token punctuation">,</span><span class="token value">30.88381825</span><span class="token punctuation">,</span>
+<span class="token value">粤菜</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">141</span><span class="token punctuation">,</span><span class="token value">6.7</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">6.6</span><span class="token punctuation">,</span><span class="token value">141</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.933142</span><span class="token punctuation">,</span><span class="token value">30.89322409</span><span class="token punctuation">,</span>
+<span class="token value">海鲜</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">76</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">7.3</span><span class="token punctuation">,</span><span class="token value">148</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9260623</span><span class="token punctuation">,</span><span class="token value">30.89986826</span><span class="token punctuation">,</span>
+<span class="token value">烧烤</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">600</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">7.6</span><span class="token punctuation">,</span><span class="token value">7</span><span class="token punctuation">,</span><span class="token value">143</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9258774</span><span class="token punctuation">,</span><span class="token value">30.90109977</span><span class="token punctuation">,</span>
+<span class="token value">本菜</span><span class="token punctuation">,</span><span class="token value"> 嘉定区</span><span class="token punctuation">,</span><span class="token value">69</span><span class="token punctuation">,</span><span class="token value">8.2</span><span class="token punctuation">,</span><span class="token value">8.9</span><span class="token punctuation">,</span><span class="token value">8.4</span><span class="token punctuation">,</span><span class="token value">66</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.925866</span><span class="token punctuation">,</span><span class="token value">30.90638367</span><span class="token punctuation">,</span>
+<span class="token value">本菜</span><span class="token punctuation">,</span><span class="token value"> 嘉定区</span><span class="token punctuation">,</span><span class="token value">69</span><span class="token punctuation">,</span><span class="token value">8.2</span><span class="token punctuation">,</span><span class="token value">8.9</span><span class="token punctuation">,</span><span class="token value">8.4</span><span class="token punctuation">,</span><span class="token value">66</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.925866</span><span class="token punctuation">,</span><span class="token value">30.90638367</span><span class="token punctuation">,</span>
+<span class="token value">浙菜</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">21</span><span class="token punctuation">,</span><span class="token value">7</span><span class="token punctuation">,</span><span class="token value">7</span><span class="token punctuation">,</span><span class="token value">6.9</span><span class="token punctuation">,</span><span class="token value">146</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9235668</span><span class="token punctuation">,</span><span class="token value">30.90046394</span><span class="token punctuation">,</span>
+<span class="token value">海鲜</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">46</span><span class="token punctuation">,</span><span class="token value">6.1</span><span class="token punctuation">,</span><span class="token value">6.2</span><span class="token punctuation">,</span><span class="token value">6</span><span class="token punctuation">,</span><span class="token value">77</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9226238</span><span class="token punctuation">,</span><span class="token value">30.89948559</span><span class="token punctuation">,</span>
+<span class="token value">烧烤</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">4</span><span class="token punctuation">,</span><span class="token value">6.9</span><span class="token punctuation">,</span><span class="token value">6.9</span><span class="token punctuation">,</span><span class="token value">6.9</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9225918</span><span class="token punctuation">,</span><span class="token value">30.89900991</span><span class="token punctuation">,</span>
+<span class="token value">浙菜</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">54</span><span class="token punctuation">,</span><span class="token value">7.1</span><span class="token punctuation">,</span><span class="token value">7.1</span><span class="token punctuation">,</span><span class="token value">7</span><span class="token punctuation">,</span><span class="token value">50</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9225027</span><span class="token punctuation">,</span><span class="token value">30.90187732</span><span class="token punctuation">,</span>
+<span class="token value">快餐</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">50</span><span class="token punctuation">,</span><span class="token value">6.8</span><span class="token punctuation">,</span><span class="token value">7</span><span class="token punctuation">,</span><span class="token value">6.9</span><span class="token punctuation">,</span><span class="token value">31</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9220313</span><span class="token punctuation">,</span><span class="token value">30.89896156</span><span class="token punctuation">,</span>
+<span class="token value">西餐</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">1321</span><span class="token punctuation">,</span><span class="token value">8.5</span><span class="token punctuation">,</span><span class="token value">8.3</span><span class="token punctuation">,</span><span class="token value">7.8</span><span class="token punctuation">,</span><span class="token value">70</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9218625</span><span class="token punctuation">,</span><span class="token value">30.89883681</span><span class="token punctuation">,</span>
+<span class="token value">西餐</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">1321</span><span class="token punctuation">,</span><span class="token value">8.5</span><span class="token punctuation">,</span><span class="token value">8.3</span><span class="token punctuation">,</span><span class="token value">7.8</span><span class="token punctuation">,</span><span class="token value">70</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9218625</span><span class="token punctuation">,</span><span class="token value">30.89883681</span><span class="token punctuation">,</span>
+<span class="token value">西餐</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">636</span><span class="token punctuation">,</span><span class="token value">7.6</span><span class="token punctuation">,</span><span class="token value">9.1</span><span class="token punctuation">,</span><span class="token value">8</span><span class="token punctuation">,</span><span class="token value">68</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.921295</span><span class="token punctuation">,</span><span class="token value">30.89840868</span><span class="token punctuation">,</span>
+<span class="token value">西餐</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">636</span><span class="token punctuation">,</span><span class="token value">7.6</span><span class="token punctuation">,</span><span class="token value">9.1</span><span class="token punctuation">,</span><span class="token value">8</span><span class="token punctuation">,</span><span class="token value">68</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.921295</span><span class="token punctuation">,</span><span class="token value">30.89840868</span><span class="token punctuation">,</span>
+<span class="token value">西餐</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">4</span><span class="token punctuation">,</span><span class="token value">7.1</span><span class="token punctuation">,</span><span class="token value">7.1</span><span class="token punctuation">,</span><span class="token value">7.1</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.921241</span><span class="token punctuation">,</span><span class="token value">30.89865659</span><span class="token punctuation">,</span>
+<span class="token value">粤菜</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">1421</span><span class="token punctuation">,</span><span class="token value">7.4</span><span class="token punctuation">,</span><span class="token value">7.7</span><span class="token punctuation">,</span><span class="token value">7.5</span><span class="token punctuation">,</span><span class="token value">108</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9211199</span><span class="token punctuation">,</span><span class="token value">30.90117024</span><span class="token punctuation">,</span>
+<span class="token value">料理</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">251</span><span class="token punctuation">,</span><span class="token value">7.7</span><span class="token punctuation">,</span><span class="token value">7.4</span><span class="token punctuation">,</span><span class="token value">7.8</span><span class="token punctuation">,</span><span class="token value">83</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9209531</span><span class="token punctuation">,</span><span class="token value">30.90110145</span><span class="token punctuation">,</span>
+<span class="token value">海鲜</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">336</span><span class="token punctuation">,</span><span class="token value">7.5</span><span class="token punctuation">,</span><span class="token value">7.5</span><span class="token punctuation">,</span><span class="token value">7.3</span><span class="token punctuation">,</span><span class="token value">121</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9207952</span><span class="token punctuation">,</span><span class="token value">30.90122055</span><span class="token punctuation">,</span>
+<span class="token value">疆菜</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">1</span><span class="token punctuation">,</span><span class="token value">6.9</span><span class="token punctuation">,</span><span class="token value">6.9</span><span class="token punctuation">,</span><span class="token value">6.9</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9206714</span><span class="token punctuation">,</span><span class="token value">30.90034319</span><span class="token punctuation">,</span>
+<span class="token value">北菜</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9205592</span><span class="token punctuation">,</span><span class="token value">30.90399516</span><span class="token punctuation">,</span>
+<span class="token value">北菜</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9205592</span><span class="token punctuation">,</span><span class="token value">30.90399516</span><span class="token punctuation">,</span>
+<span class="token value">浙菜</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">302</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">7</span><span class="token punctuation">,</span><span class="token value">6.8</span><span class="token punctuation">,</span><span class="token value">75</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9204545</span><span class="token punctuation">,</span><span class="token value">30.90105999</span><span class="token punctuation">,</span>
+<span class="token value">美食</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">1</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">6.8</span><span class="token punctuation">,</span><span class="token value">6.8</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9204545</span><span class="token punctuation">,</span><span class="token value">30.90086311</span><span class="token punctuation">,</span>
+<span class="token value">快餐</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">10</span><span class="token punctuation">,</span><span class="token value">7.5</span><span class="token punctuation">,</span><span class="token value">7.5</span><span class="token punctuation">,</span><span class="token value">7.6</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9204375</span><span class="token punctuation">,</span><span class="token value">30.90050434</span><span class="token punctuation">,</span>
+<span class="token value">浙菜</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">243</span><span class="token punctuation">,</span><span class="token value">7.9</span><span class="token punctuation">,</span><span class="token value">7.5</span><span class="token punctuation">,</span><span class="token value">7.3</span><span class="token punctuation">,</span><span class="token value">64</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9203087</span><span class="token punctuation">,</span><span class="token value">30.89958501</span><span class="token punctuation">,</span>
+<span class="token value">啡厅</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">121</span><span class="token punctuation">,</span><span class="token value">6.6</span><span class="token punctuation">,</span><span class="token value">6.9</span><span class="token punctuation">,</span><span class="token value">6.6</span><span class="token punctuation">,</span><span class="token value">55</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9202718</span><span class="token punctuation">,</span><span class="token value">30.89926423</span><span class="token punctuation">,</span>
+<span class="token value">快餐</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">41</span><span class="token punctuation">,</span><span class="token value">6.5</span><span class="token punctuation">,</span><span class="token value">6.5</span><span class="token punctuation">,</span><span class="token value">6.5</span><span class="token punctuation">,</span><span class="token value">28</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9202159</span><span class="token punctuation">,</span><span class="token value">30.89828986</span><span class="token punctuation">,</span>
+<span class="token value">料理</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">62</span><span class="token punctuation">,</span><span class="token value">7.7</span><span class="token punctuation">,</span><span class="token value">7.7</span><span class="token punctuation">,</span><span class="token value">7.7</span><span class="token punctuation">,</span><span class="token value">92</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9202128</span><span class="token punctuation">,</span><span class="token value">30.89952614</span><span class="token punctuation">,</span>
+<span class="token value">粤菜</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">115</span><span class="token punctuation">,</span><span class="token value">6.2</span><span class="token punctuation">,</span><span class="token value">6.3</span><span class="token punctuation">,</span><span class="token value">6.4</span><span class="token punctuation">,</span><span class="token value">77</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9202088</span><span class="token punctuation">,</span><span class="token value">30.89910439</span><span class="token punctuation">,</span>
+<span class="token value">火锅</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">259</span><span class="token punctuation">,</span><span class="token value">6.8</span><span class="token punctuation">,</span><span class="token value">6.9</span><span class="token punctuation">,</span><span class="token value">6.8</span><span class="token punctuation">,</span><span class="token value">92</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9201878</span><span class="token punctuation">,</span><span class="token value">30.89908143</span><span class="token punctuation">,</span>
+<span class="token value">湘菜</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">606</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">7.3</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">64</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.920108</span><span class="token punctuation">,</span><span class="token value">30.89787322</span><span class="token punctuation">,</span>
+<span class="token value">浙菜</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">335</span><span class="token punctuation">,</span><span class="token value">6.9</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">7.1</span><span class="token punctuation">,</span><span class="token value">78</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9197896</span><span class="token punctuation">,</span><span class="token value">30.9052402</span><span class="token punctuation">,</span>
+<span class="token value">啡厅</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">13</span><span class="token punctuation">,</span><span class="token value">7.5</span><span class="token punctuation">,</span><span class="token value">7.5</span><span class="token punctuation">,</span><span class="token value">7.5</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9178506</span><span class="token punctuation">,</span><span class="token value">30.88596736</span><span class="token punctuation">,</span>
+<span class="token value">本菜</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9176016</span><span class="token punctuation">,</span><span class="token value">30.88743572</span><span class="token punctuation">,</span>
+<span class="token value">美食</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">4</span><span class="token punctuation">,</span><span class="token value">7.4</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">7.4</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9170283</span><span class="token punctuation">,</span><span class="token value">30.88354151</span><span class="token punctuation">,</span>
+<span class="token value">海鲜</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">43</span><span class="token punctuation">,</span><span class="token value">7.3</span><span class="token punctuation">,</span><span class="token value">7.3</span><span class="token punctuation">,</span><span class="token value">7.4</span><span class="token punctuation">,</span><span class="token value">95</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9166172</span><span class="token punctuation">,</span><span class="token value">30.88732165</span><span class="token punctuation">,</span>
+<span class="token value">粤菜</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9166053</span><span class="token punctuation">,</span><span class="token value">30.88634623</span><span class="token punctuation">,</span>
+<span class="token value">海鲜</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">9</span><span class="token punctuation">,</span><span class="token value">7.4</span><span class="token punctuation">,</span><span class="token value">7.6</span><span class="token punctuation">,</span><span class="token value">7.6</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9165933</span><span class="token punctuation">,</span><span class="token value">30.88731568</span><span class="token punctuation">,</span>
+<span class="token value">快餐</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">6</span><span class="token punctuation">,</span><span class="token value">7.7</span><span class="token punctuation">,</span><span class="token value">7.4</span><span class="token punctuation">,</span><span class="token value">7.7</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9161286</span><span class="token punctuation">,</span><span class="token value">30.88655751</span><span class="token punctuation">,</span>
+<span class="token value">疆菜</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">4</span><span class="token punctuation">,</span><span class="token value">6</span><span class="token punctuation">,</span><span class="token value">6</span><span class="token punctuation">,</span><span class="token value">6</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9161286</span><span class="token punctuation">,</span><span class="token value">30.88655751</span><span class="token punctuation">,</span>
+<span class="token value">美食</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">19</span><span class="token punctuation">,</span><span class="token value">7</span><span class="token punctuation">,</span><span class="token value">6.9</span><span class="token punctuation">,</span><span class="token value">7</span><span class="token punctuation">,</span><span class="token value">52</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9158999</span><span class="token punctuation">,</span><span class="token value">30.88454487</span><span class="token punctuation">,</span>
+<span class="token value">川菜</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">8</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">7.3</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9158867</span><span class="token punctuation">,</span><span class="token value">30.88721432</span><span class="token punctuation">,</span>
+<span class="token value">火锅</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">483</span><span class="token punctuation">,</span><span class="token value">8.4</span><span class="token punctuation">,</span><span class="token value">8.3</span><span class="token punctuation">,</span><span class="token value">8.4</span><span class="token punctuation">,</span><span class="token value">94</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9158867</span><span class="token punctuation">,</span><span class="token value">30.88721432</span><span class="token punctuation">,</span>
+<span class="token value">火锅</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">9</span><span class="token punctuation">,</span><span class="token value">7.4</span><span class="token punctuation">,</span><span class="token value">7.1</span><span class="token punctuation">,</span><span class="token value">7.1</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9158867</span><span class="token punctuation">,</span><span class="token value">30.88721432</span><span class="token punctuation">,</span>
+<span class="token value">助餐</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">60</span><span class="token punctuation">,</span><span class="token value">7</span><span class="token punctuation">,</span><span class="token value">7.7</span><span class="token punctuation">,</span><span class="token value">7.6</span><span class="token punctuation">,</span><span class="token value">282</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9158867</span><span class="token punctuation">,</span><span class="token value">30.88721432</span><span class="token punctuation">,</span>
+<span class="token value">烧烤</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9158867</span><span class="token punctuation">,</span><span class="token value">30.88721432</span><span class="token punctuation">,</span>
+<span class="token value">美食</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">13</span><span class="token punctuation">,</span><span class="token value">7.5</span><span class="token punctuation">,</span><span class="token value">7.5</span><span class="token punctuation">,</span><span class="token value">7.5</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9158867</span><span class="token punctuation">,</span><span class="token value">30.88721432</span><span class="token punctuation">,</span>
+<span class="token value">啡厅</span><span class="token punctuation">,</span><span class="token value"> 浦东新区</span><span class="token punctuation">,</span><span class="token value">166</span><span class="token punctuation">,</span><span class="token value">7</span><span class="token punctuation">,</span><span class="token value">7.6</span><span class="token punctuation">,</span><span class="token value">6.9</span><span class="token punctuation">,</span><span class="token value">81</span><span class="token punctuation">,</span><span class="token value">上海市</span><span class="token punctuation">,</span><span class="token value">121.9158867</span><span class="token punctuation">,</span><span class="token value">30.88721432</span><span class="token punctuation">,</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
 <h2 id="5-清洗后样例"><a href="#5-清洗后样例" class="headerlink" title="5. 清洗后样例"></a>5. 清洗后样例</h2><p><code>上海餐饮_清洗后.csv</code> 的记录：表头只剩 9 列，<code>行政区</code> 已去空格，评分统一为一位小数（如 <code>8.0</code>）。</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br></pre></td><td class="code"><pre><span class="line">类别,行政区,点评数,口味,环境,服务,人均消费,Lng,Lat</span><br><span class="line">烧烤,浦东新区,176,8.0,8.6,7.9,124,121.9678597,30.88447665</span><br><span class="line">美食,闵行区,2,6.1,6.5,6.3,0,121.9677809,30.88381825</span><br><span class="line">粤菜,浦东新区,141,6.7,7.2,6.6,141,121.933142,30.89322409</span><br><span class="line">海鲜,浦东新区,76,7.2,7.2,7.3,148,121.9260623,30.89986826</span><br><span class="line">烧烤,浦东新区,600,7.2,7.6,7.0,143,121.9258774,30.90109977</span><br><span class="line">本菜,嘉定区,69,8.2,8.9,8.4,66,121.925866,30.90638367</span><br><span class="line">浙菜,浦东新区,21,7.0,7.0,6.9,146,121.9235668,30.90046394</span><br><span class="line">海鲜,浦东新区,46,6.1,6.2,6.0,77,121.9226238,30.89948559</span><br><span class="line">烧烤,浦东新区,4,6.9,6.9,6.9,0,121.9225918,30.89900991</span><br><span class="line">浙菜,浦东新区,54,7.1,7.1,7.0,50,121.9225027,30.90187732</span><br><span class="line">快餐,浦东新区,50,6.8,7.0,6.9,31,121.9220313,30.89896156</span><br><span class="line">西餐,浦东新区,1321,8.5,8.3,7.8,70,121.9218625,30.89883681</span><br><span class="line">西餐,浦东新区,636,7.6,9.1,8.0,68,121.921295,30.89840868</span><br><span class="line">西餐,浦东新区,4,7.1,7.1,7.1,0,121.921241,30.89865659</span><br><span class="line">粤菜,浦东新区,1421,7.4,7.7,7.5,108,121.9211199,30.90117024</span><br><span class="line">料理,浦东新区,251,7.7,7.4,7.8,83,121.9209531,30.90110145</span><br><span class="line">海鲜,浦东新区,336,7.5,7.5,7.3,121,121.9207952,30.90122055</span><br><span class="line">疆菜,浦东新区,1,6.9,6.9,6.9,0,121.9206714,30.90034319</span><br><span class="line">北菜,浦东新区,0,7.2,7.1,7.1,0,121.9205592,30.90399516</span><br><span class="line">浙菜,浦东新区,302,7.2,7.0,6.8,75,121.9204545,30.90105999</span><br><span class="line">美食,浦东新区,1,7.2,6.8,6.8,0,121.9204545,30.90086311</span><br><span class="line">快餐,浦东新区,10,7.5,7.5,7.6,0,121.9204375,30.90050434</span><br><span class="line">浙菜,浦东新区,243,7.9,7.5,7.3,64,121.9203087,30.89958501</span><br><span class="line">啡厅,浦东新区,121,6.6,6.9,6.6,55,121.9202718,30.89926423</span><br><span class="line">快餐,浦东新区,41,6.5,6.5,6.5,28,121.9202159,30.89828986</span><br><span class="line">料理,浦东新区,62,7.7,7.7,7.7,92,121.9202128,30.89952614</span><br><span class="line">粤菜,浦东新区,115,6.2,6.3,6.4,77,121.9202088,30.89910439</span><br><span class="line">火锅,浦东新区,259,6.8,6.9,6.8,92,121.9201878,30.89908143</span><br><span class="line">湘菜,浦东新区,606,7.2,7.3,7.2,64,121.920108,30.89787322</span><br><span class="line">浙菜,浦东新区,335,6.9,7.2,7.1,78,121.9197896,30.9052402</span><br><span class="line">啡厅,浦东新区,13,7.5,7.5,7.5,0,121.9178506,30.88596736</span><br><span class="line">本菜,浦东新区,0,7.2,7.1,7.1,0,121.9176016,30.88743572</span><br><span class="line">美食,浦东新区,4,7.4,7.2,7.4,0,121.9170283,30.88354151</span><br><span class="line">海鲜,浦东新区,43,7.3,7.3,7.4,95,121.9166172,30.88732165</span><br><span class="line">粤菜,浦东新区,0,7.2,7.1,7.1,0,121.9166053,30.88634623</span><br><span class="line">海鲜,浦东新区,9,7.4,7.6,7.6,0,121.9165933,30.88731568</span><br><span class="line">快餐,浦东新区,6,7.7,7.4,7.7,0,121.9161286,30.88655751</span><br><span class="line">疆菜,浦东新区,4,6.0,6.0,6.0,0,121.9161286,30.88655751</span><br><span class="line">美食,浦东新区,19,7.0,6.9,7.0,52,121.9158999,30.88454487</span><br><span class="line">川菜,浦东新区,8,7.2,7.2,7.3,0,121.9158867,30.88721432</span><br><span class="line">火锅,浦东新区,483,8.4,8.3,8.4,94,121.9158867,30.88721432</span><br><span class="line">助餐,浦东新区,60,7.0,7.7,7.6,282,121.9158867,30.88721432</span><br><span class="line">烧烤,浦东新区,0,7.2,7.1,7.1,0,121.9158867,30.88721432</span><br><span class="line">美食,浦东新区,13,7.5,7.5,7.5,0,121.9158867,30.88721432</span><br><span class="line">啡厅,浦东新区,166,7.0,7.6,6.9,81,121.9158867,30.88721432</span><br><span class="line">助餐,浦东新区,25,6.6,7.1,7.2,77,121.9157347,30.88749229</span><br><span class="line">龙虾,浦东新区,0,7.2,7.1,7.1,0,121.9157347,30.88749229</span><br><span class="line">北菜,浦东新区,3,7.2,7.0,7.2,0,121.9156478,30.88716355</span><br><span class="line">料理,浦东新区,2,7.0,7.0,7.0,39,121.9156478,30.88716355</span><br><span class="line">西餐,浦东新区,5,7.5,7.5,7.7,0,121.9156478,30.88716355</span><br></pre></td></tr></table></figure>
+<pre class="line-numbers language-csv" data-language="csv"><code class="language-csv"><span class="token value">类别</span><span class="token punctuation">,</span><span class="token value">行政区</span><span class="token punctuation">,</span><span class="token value">点评数</span><span class="token punctuation">,</span><span class="token value">口味</span><span class="token punctuation">,</span><span class="token value">环境</span><span class="token punctuation">,</span><span class="token value">服务</span><span class="token punctuation">,</span><span class="token value">人均消费</span><span class="token punctuation">,</span><span class="token value">Lng</span><span class="token punctuation">,</span><span class="token value">Lat</span>
+<span class="token value">烧烤</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">176</span><span class="token punctuation">,</span><span class="token value">8.0</span><span class="token punctuation">,</span><span class="token value">8.6</span><span class="token punctuation">,</span><span class="token value">7.9</span><span class="token punctuation">,</span><span class="token value">124</span><span class="token punctuation">,</span><span class="token value">121.9678597</span><span class="token punctuation">,</span><span class="token value">30.88447665</span>
+<span class="token value">美食</span><span class="token punctuation">,</span><span class="token value">闵行区</span><span class="token punctuation">,</span><span class="token value">2</span><span class="token punctuation">,</span><span class="token value">6.1</span><span class="token punctuation">,</span><span class="token value">6.5</span><span class="token punctuation">,</span><span class="token value">6.3</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">121.9677809</span><span class="token punctuation">,</span><span class="token value">30.88381825</span>
+<span class="token value">粤菜</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">141</span><span class="token punctuation">,</span><span class="token value">6.7</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">6.6</span><span class="token punctuation">,</span><span class="token value">141</span><span class="token punctuation">,</span><span class="token value">121.933142</span><span class="token punctuation">,</span><span class="token value">30.89322409</span>
+<span class="token value">海鲜</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">76</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">7.3</span><span class="token punctuation">,</span><span class="token value">148</span><span class="token punctuation">,</span><span class="token value">121.9260623</span><span class="token punctuation">,</span><span class="token value">30.89986826</span>
+<span class="token value">烧烤</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">600</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">7.6</span><span class="token punctuation">,</span><span class="token value">7.0</span><span class="token punctuation">,</span><span class="token value">143</span><span class="token punctuation">,</span><span class="token value">121.9258774</span><span class="token punctuation">,</span><span class="token value">30.90109977</span>
+<span class="token value">本菜</span><span class="token punctuation">,</span><span class="token value">嘉定区</span><span class="token punctuation">,</span><span class="token value">69</span><span class="token punctuation">,</span><span class="token value">8.2</span><span class="token punctuation">,</span><span class="token value">8.9</span><span class="token punctuation">,</span><span class="token value">8.4</span><span class="token punctuation">,</span><span class="token value">66</span><span class="token punctuation">,</span><span class="token value">121.925866</span><span class="token punctuation">,</span><span class="token value">30.90638367</span>
+<span class="token value">浙菜</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">21</span><span class="token punctuation">,</span><span class="token value">7.0</span><span class="token punctuation">,</span><span class="token value">7.0</span><span class="token punctuation">,</span><span class="token value">6.9</span><span class="token punctuation">,</span><span class="token value">146</span><span class="token punctuation">,</span><span class="token value">121.9235668</span><span class="token punctuation">,</span><span class="token value">30.90046394</span>
+<span class="token value">海鲜</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">46</span><span class="token punctuation">,</span><span class="token value">6.1</span><span class="token punctuation">,</span><span class="token value">6.2</span><span class="token punctuation">,</span><span class="token value">6.0</span><span class="token punctuation">,</span><span class="token value">77</span><span class="token punctuation">,</span><span class="token value">121.9226238</span><span class="token punctuation">,</span><span class="token value">30.89948559</span>
+<span class="token value">烧烤</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">4</span><span class="token punctuation">,</span><span class="token value">6.9</span><span class="token punctuation">,</span><span class="token value">6.9</span><span class="token punctuation">,</span><span class="token value">6.9</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">121.9225918</span><span class="token punctuation">,</span><span class="token value">30.89900991</span>
+<span class="token value">浙菜</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">54</span><span class="token punctuation">,</span><span class="token value">7.1</span><span class="token punctuation">,</span><span class="token value">7.1</span><span class="token punctuation">,</span><span class="token value">7.0</span><span class="token punctuation">,</span><span class="token value">50</span><span class="token punctuation">,</span><span class="token value">121.9225027</span><span class="token punctuation">,</span><span class="token value">30.90187732</span>
+<span class="token value">快餐</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">50</span><span class="token punctuation">,</span><span class="token value">6.8</span><span class="token punctuation">,</span><span class="token value">7.0</span><span class="token punctuation">,</span><span class="token value">6.9</span><span class="token punctuation">,</span><span class="token value">31</span><span class="token punctuation">,</span><span class="token value">121.9220313</span><span class="token punctuation">,</span><span class="token value">30.89896156</span>
+<span class="token value">西餐</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">1321</span><span class="token punctuation">,</span><span class="token value">8.5</span><span class="token punctuation">,</span><span class="token value">8.3</span><span class="token punctuation">,</span><span class="token value">7.8</span><span class="token punctuation">,</span><span class="token value">70</span><span class="token punctuation">,</span><span class="token value">121.9218625</span><span class="token punctuation">,</span><span class="token value">30.89883681</span>
+<span class="token value">西餐</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">636</span><span class="token punctuation">,</span><span class="token value">7.6</span><span class="token punctuation">,</span><span class="token value">9.1</span><span class="token punctuation">,</span><span class="token value">8.0</span><span class="token punctuation">,</span><span class="token value">68</span><span class="token punctuation">,</span><span class="token value">121.921295</span><span class="token punctuation">,</span><span class="token value">30.89840868</span>
+<span class="token value">西餐</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">4</span><span class="token punctuation">,</span><span class="token value">7.1</span><span class="token punctuation">,</span><span class="token value">7.1</span><span class="token punctuation">,</span><span class="token value">7.1</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">121.921241</span><span class="token punctuation">,</span><span class="token value">30.89865659</span>
+<span class="token value">粤菜</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">1421</span><span class="token punctuation">,</span><span class="token value">7.4</span><span class="token punctuation">,</span><span class="token value">7.7</span><span class="token punctuation">,</span><span class="token value">7.5</span><span class="token punctuation">,</span><span class="token value">108</span><span class="token punctuation">,</span><span class="token value">121.9211199</span><span class="token punctuation">,</span><span class="token value">30.90117024</span>
+<span class="token value">料理</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">251</span><span class="token punctuation">,</span><span class="token value">7.7</span><span class="token punctuation">,</span><span class="token value">7.4</span><span class="token punctuation">,</span><span class="token value">7.8</span><span class="token punctuation">,</span><span class="token value">83</span><span class="token punctuation">,</span><span class="token value">121.9209531</span><span class="token punctuation">,</span><span class="token value">30.90110145</span>
+<span class="token value">海鲜</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">336</span><span class="token punctuation">,</span><span class="token value">7.5</span><span class="token punctuation">,</span><span class="token value">7.5</span><span class="token punctuation">,</span><span class="token value">7.3</span><span class="token punctuation">,</span><span class="token value">121</span><span class="token punctuation">,</span><span class="token value">121.9207952</span><span class="token punctuation">,</span><span class="token value">30.90122055</span>
+<span class="token value">疆菜</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">1</span><span class="token punctuation">,</span><span class="token value">6.9</span><span class="token punctuation">,</span><span class="token value">6.9</span><span class="token punctuation">,</span><span class="token value">6.9</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">121.9206714</span><span class="token punctuation">,</span><span class="token value">30.90034319</span>
+<span class="token value">北菜</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">7.1</span><span class="token punctuation">,</span><span class="token value">7.1</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">121.9205592</span><span class="token punctuation">,</span><span class="token value">30.90399516</span>
+<span class="token value">浙菜</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">302</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">7.0</span><span class="token punctuation">,</span><span class="token value">6.8</span><span class="token punctuation">,</span><span class="token value">75</span><span class="token punctuation">,</span><span class="token value">121.9204545</span><span class="token punctuation">,</span><span class="token value">30.90105999</span>
+<span class="token value">美食</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">1</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">6.8</span><span class="token punctuation">,</span><span class="token value">6.8</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">121.9204545</span><span class="token punctuation">,</span><span class="token value">30.90086311</span>
+<span class="token value">快餐</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">10</span><span class="token punctuation">,</span><span class="token value">7.5</span><span class="token punctuation">,</span><span class="token value">7.5</span><span class="token punctuation">,</span><span class="token value">7.6</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">121.9204375</span><span class="token punctuation">,</span><span class="token value">30.90050434</span>
+<span class="token value">浙菜</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">243</span><span class="token punctuation">,</span><span class="token value">7.9</span><span class="token punctuation">,</span><span class="token value">7.5</span><span class="token punctuation">,</span><span class="token value">7.3</span><span class="token punctuation">,</span><span class="token value">64</span><span class="token punctuation">,</span><span class="token value">121.9203087</span><span class="token punctuation">,</span><span class="token value">30.89958501</span>
+<span class="token value">啡厅</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">121</span><span class="token punctuation">,</span><span class="token value">6.6</span><span class="token punctuation">,</span><span class="token value">6.9</span><span class="token punctuation">,</span><span class="token value">6.6</span><span class="token punctuation">,</span><span class="token value">55</span><span class="token punctuation">,</span><span class="token value">121.9202718</span><span class="token punctuation">,</span><span class="token value">30.89926423</span>
+<span class="token value">快餐</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">41</span><span class="token punctuation">,</span><span class="token value">6.5</span><span class="token punctuation">,</span><span class="token value">6.5</span><span class="token punctuation">,</span><span class="token value">6.5</span><span class="token punctuation">,</span><span class="token value">28</span><span class="token punctuation">,</span><span class="token value">121.9202159</span><span class="token punctuation">,</span><span class="token value">30.89828986</span>
+<span class="token value">料理</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">62</span><span class="token punctuation">,</span><span class="token value">7.7</span><span class="token punctuation">,</span><span class="token value">7.7</span><span class="token punctuation">,</span><span class="token value">7.7</span><span class="token punctuation">,</span><span class="token value">92</span><span class="token punctuation">,</span><span class="token value">121.9202128</span><span class="token punctuation">,</span><span class="token value">30.89952614</span>
+<span class="token value">粤菜</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">115</span><span class="token punctuation">,</span><span class="token value">6.2</span><span class="token punctuation">,</span><span class="token value">6.3</span><span class="token punctuation">,</span><span class="token value">6.4</span><span class="token punctuation">,</span><span class="token value">77</span><span class="token punctuation">,</span><span class="token value">121.9202088</span><span class="token punctuation">,</span><span class="token value">30.89910439</span>
+<span class="token value">火锅</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">259</span><span class="token punctuation">,</span><span class="token value">6.8</span><span class="token punctuation">,</span><span class="token value">6.9</span><span class="token punctuation">,</span><span class="token value">6.8</span><span class="token punctuation">,</span><span class="token value">92</span><span class="token punctuation">,</span><span class="token value">121.9201878</span><span class="token punctuation">,</span><span class="token value">30.89908143</span>
+<span class="token value">湘菜</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">606</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">7.3</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">64</span><span class="token punctuation">,</span><span class="token value">121.920108</span><span class="token punctuation">,</span><span class="token value">30.89787322</span>
+<span class="token value">浙菜</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">335</span><span class="token punctuation">,</span><span class="token value">6.9</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">7.1</span><span class="token punctuation">,</span><span class="token value">78</span><span class="token punctuation">,</span><span class="token value">121.9197896</span><span class="token punctuation">,</span><span class="token value">30.9052402</span>
+<span class="token value">啡厅</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">13</span><span class="token punctuation">,</span><span class="token value">7.5</span><span class="token punctuation">,</span><span class="token value">7.5</span><span class="token punctuation">,</span><span class="token value">7.5</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">121.9178506</span><span class="token punctuation">,</span><span class="token value">30.88596736</span>
+<span class="token value">本菜</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">7.1</span><span class="token punctuation">,</span><span class="token value">7.1</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">121.9176016</span><span class="token punctuation">,</span><span class="token value">30.88743572</span>
+<span class="token value">美食</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">4</span><span class="token punctuation">,</span><span class="token value">7.4</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">7.4</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">121.9170283</span><span class="token punctuation">,</span><span class="token value">30.88354151</span>
+<span class="token value">海鲜</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">43</span><span class="token punctuation">,</span><span class="token value">7.3</span><span class="token punctuation">,</span><span class="token value">7.3</span><span class="token punctuation">,</span><span class="token value">7.4</span><span class="token punctuation">,</span><span class="token value">95</span><span class="token punctuation">,</span><span class="token value">121.9166172</span><span class="token punctuation">,</span><span class="token value">30.88732165</span>
+<span class="token value">粤菜</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">7.1</span><span class="token punctuation">,</span><span class="token value">7.1</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">121.9166053</span><span class="token punctuation">,</span><span class="token value">30.88634623</span>
+<span class="token value">海鲜</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">9</span><span class="token punctuation">,</span><span class="token value">7.4</span><span class="token punctuation">,</span><span class="token value">7.6</span><span class="token punctuation">,</span><span class="token value">7.6</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">121.9165933</span><span class="token punctuation">,</span><span class="token value">30.88731568</span>
+<span class="token value">快餐</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">6</span><span class="token punctuation">,</span><span class="token value">7.7</span><span class="token punctuation">,</span><span class="token value">7.4</span><span class="token punctuation">,</span><span class="token value">7.7</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">121.9161286</span><span class="token punctuation">,</span><span class="token value">30.88655751</span>
+<span class="token value">疆菜</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">4</span><span class="token punctuation">,</span><span class="token value">6.0</span><span class="token punctuation">,</span><span class="token value">6.0</span><span class="token punctuation">,</span><span class="token value">6.0</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">121.9161286</span><span class="token punctuation">,</span><span class="token value">30.88655751</span>
+<span class="token value">美食</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">19</span><span class="token punctuation">,</span><span class="token value">7.0</span><span class="token punctuation">,</span><span class="token value">6.9</span><span class="token punctuation">,</span><span class="token value">7.0</span><span class="token punctuation">,</span><span class="token value">52</span><span class="token punctuation">,</span><span class="token value">121.9158999</span><span class="token punctuation">,</span><span class="token value">30.88454487</span>
+<span class="token value">川菜</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">8</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">7.3</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">121.9158867</span><span class="token punctuation">,</span><span class="token value">30.88721432</span>
+<span class="token value">火锅</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">483</span><span class="token punctuation">,</span><span class="token value">8.4</span><span class="token punctuation">,</span><span class="token value">8.3</span><span class="token punctuation">,</span><span class="token value">8.4</span><span class="token punctuation">,</span><span class="token value">94</span><span class="token punctuation">,</span><span class="token value">121.9158867</span><span class="token punctuation">,</span><span class="token value">30.88721432</span>
+<span class="token value">助餐</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">60</span><span class="token punctuation">,</span><span class="token value">7.0</span><span class="token punctuation">,</span><span class="token value">7.7</span><span class="token punctuation">,</span><span class="token value">7.6</span><span class="token punctuation">,</span><span class="token value">282</span><span class="token punctuation">,</span><span class="token value">121.9158867</span><span class="token punctuation">,</span><span class="token value">30.88721432</span>
+<span class="token value">烧烤</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">7.1</span><span class="token punctuation">,</span><span class="token value">7.1</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">121.9158867</span><span class="token punctuation">,</span><span class="token value">30.88721432</span>
+<span class="token value">美食</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">13</span><span class="token punctuation">,</span><span class="token value">7.5</span><span class="token punctuation">,</span><span class="token value">7.5</span><span class="token punctuation">,</span><span class="token value">7.5</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">121.9158867</span><span class="token punctuation">,</span><span class="token value">30.88721432</span>
+<span class="token value">啡厅</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">166</span><span class="token punctuation">,</span><span class="token value">7.0</span><span class="token punctuation">,</span><span class="token value">7.6</span><span class="token punctuation">,</span><span class="token value">6.9</span><span class="token punctuation">,</span><span class="token value">81</span><span class="token punctuation">,</span><span class="token value">121.9158867</span><span class="token punctuation">,</span><span class="token value">30.88721432</span>
+<span class="token value">助餐</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">25</span><span class="token punctuation">,</span><span class="token value">6.6</span><span class="token punctuation">,</span><span class="token value">7.1</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">77</span><span class="token punctuation">,</span><span class="token value">121.9157347</span><span class="token punctuation">,</span><span class="token value">30.88749229</span>
+<span class="token value">龙虾</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">7.1</span><span class="token punctuation">,</span><span class="token value">7.1</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">121.9157347</span><span class="token punctuation">,</span><span class="token value">30.88749229</span>
+<span class="token value">北菜</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">3</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">7.0</span><span class="token punctuation">,</span><span class="token value">7.2</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">121.9156478</span><span class="token punctuation">,</span><span class="token value">30.88716355</span>
+<span class="token value">料理</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">2</span><span class="token punctuation">,</span><span class="token value">7.0</span><span class="token punctuation">,</span><span class="token value">7.0</span><span class="token punctuation">,</span><span class="token value">7.0</span><span class="token punctuation">,</span><span class="token value">39</span><span class="token punctuation">,</span><span class="token value">121.9156478</span><span class="token punctuation">,</span><span class="token value">30.88716355</span>
+<span class="token value">西餐</span><span class="token punctuation">,</span><span class="token value">浦东新区</span><span class="token punctuation">,</span><span class="token value">5</span><span class="token punctuation">,</span><span class="token value">7.5</span><span class="token punctuation">,</span><span class="token value">7.5</span><span class="token punctuation">,</span><span class="token value">7.7</span><span class="token punctuation">,</span><span class="token value">0</span><span class="token punctuation">,</span><span class="token value">121.9156478</span><span class="token punctuation">,</span><span class="token value">30.88716355</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
+                
+            </div>
+            <hr/>
+
+            
+
+    <div class="reprint" id="reprint-statement">
+        
+            <div class="reprint__author">
+                <span class="reprint-meta" style="font-weight: bold;">
+                    <i class="fas fa-user">
+                        文章作者:
+                    </i>
+                </span>
+                <span class="reprint-info">
+                    <a href="/about" rel="external nofollow noreferrer">wze</a>
+                </span>
+            </div>
+            <div class="reprint__type">
+                <span class="reprint-meta" style="font-weight: bold;">
+                    <i class="fas fa-link">
+                        文章链接:
+                    </i>
+                </span>
+                <span class="reprint-info">
+                    <a href="https://1928-sys.github.io/2026/12/22/Python%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97%E5%AE%9E%E8%B7%B5%E8%AE%B0%E5%BD%95/">https://1928-sys.github.io/2026/12/22/Python%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97%E5%AE%9E%E8%B7%B5%E8%AE%B0%E5%BD%95/</a>
+                </span>
+            </div>
+            <div class="reprint__notice">
+                <span class="reprint-meta" style="font-weight: bold;">
+                    <i class="fas fa-copyright">
+                        版权声明:
+                    </i>
+                </span>
+                <span class="reprint-info">
+                    本博客所有文章除特別声明外，均采用
+                    <a href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="external nofollow noreferrer" target="_blank">CC BY 4.0</a>
+                    许可协议。转载请注明来源
+                    <a href="/about" target="_blank">wze</a>
+                    !
+                </span>
+            </div>
+        
+    </div>
+
+    <script async defer>
+      document.addEventListener("copy", function (e) {
+        let toastHTML = '<span>复制成功，请遵循本文的转载规则</span><button class="btn-flat toast-action" onclick="navToReprintStatement()" style="font-size: smaller">查看</a>';
+        M.toast({html: toastHTML})
+      });
+
+      function navToReprintStatement() {
+        $("html, body").animate({scrollTop: $("#reprint-statement").offset().top - 80}, 800);
+      }
+    </script>
+
+
+
+            <div class="tag_share" style="display: block;">
+                <div class="post-meta__tag-list" style="display: inline-block;">
+                    
+                        <div class="article-tag">
+                            
+                                <a href="/tags/Python/">
+                                    <span class="chip bg-color">Python</span>
+                                </a>
+                            
+                                <a href="/tags/%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97/">
+                                    <span class="chip bg-color">数据清洗</span>
+                                </a>
+                            
+                                <a href="/tags/%E5%8A%B3%E5%8A%A8%E6%95%99%E8%82%B2/">
+                                    <span class="chip bg-color">劳动教育</span>
+                                </a>
+                            
+                        </div>
+                    
+                </div>
+                <div class="post_share" style="zoom: 80%; width: fit-content; display: inline-block; float: right; margin: -0.15rem 0;">
+                    <link rel="stylesheet" type="text/css" href="/libs/share/css/share.min.css">
+<div id="article-share">
+
+    
+    <div class="social-share" data-sites="twitter,facebook,google,qq,qzone,wechat,weibo,douban,linkedin" data-wechat-qrcode-helper="<p>微信扫一扫即可分享！</p>"></div>
+    <script src="/libs/share/js/social-share.min.js"></script>
+    
+
+    
+
+</div>
+
+                </div>
+            </div>
+            
+        </div>
     </div>
 
     
-    
+
     
 
-    <footer class="post-footer">
-          <div class="post-tags">
-              <a href="/tags/Python/" rel="tag"># Python</a>
-              <a href="/tags/%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97/" rel="tag"># 数据清洗</a>
-              <a href="/tags/%E5%8A%B3%E5%8A%A8%E6%95%99%E8%82%B2/" rel="tag"># 劳动教育</a>
-          </div>
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+<article id="prenext-posts" class="prev-next articles">
+    <div class="row article-row">
+        
+        <div class="article col s12 m6" data-aos="fade-up" data-aos="fade-up">
+            <div class="article-badge left-badge text-color">
+                <i class="far fa-dot-circle"></i>&nbsp;本篇
+            </div>
+            <div class="card">
+                <a href="/2026/12/22/Python%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97%E5%AE%9E%E8%B7%B5%E8%AE%B0%E5%BD%95/">
+                    <div class="card-image">
+                        
+                        
+                        <img src="/medias/featureimages/8.jpg" class="responsive-img" alt="Python 数据清洗实践记录">
+                        
+                        <span class="card-title">Python 数据清洗实践记录</span>
+                    </div>
+                </a>
+                <div class="card-content article-content">
+                    <div class="summary block-with-text">
+                        
+                            
+                        
+                    </div>
+                    <div class="publish-info">
+                            <span class="publish-date">
+                                <i class="far fa-clock fa-fw icon-date"></i>2026-12-22
+                            </span>
+                        <span class="publish-author">
+                            
+                            <i class="fas fa-bookmark fa-fw icon-category"></i>
+                            
+                            <a href="/categories/%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/" class="post-category">
+                                    数据分析
+                                </a>
+                            
+                            
+                        </span>
+                    </div>
+                </div>
+
+                
+                <div class="card-action article-tags">
+                    
+                    <a href="/tags/Python/">
+                        <span class="chip bg-color">Python</span>
+                    </a>
+                    
+                    <a href="/tags/%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97/">
+                        <span class="chip bg-color">数据清洗</span>
+                    </a>
+                    
+                    <a href="/tags/%E5%8A%B3%E5%8A%A8%E6%95%99%E8%82%B2/">
+                        <span class="chip bg-color">劳动教育</span>
+                    </a>
+                    
+                </div>
+                
+            </div>
+        </div>
+        
+        
+        <div class="article col s12 m6" data-aos="fade-up">
+            <div class="article-badge right-badge text-color">
+                下一篇&nbsp;<i class="fas fa-chevron-right"></i>
+            </div>
+            <div class="card">
+                <a href="/2026/12/22/%E4%B9%90%E4%B8%9A%E4%B8%AD%E5%9B%BD%E7%AC%AC%E4%BA%8C%E5%AD%A3%E8%A7%82%E5%BD%B1%E8%AE%B0%E5%BD%95/">
+                    <div class="card-image">
+                        
+                        
+                        <img src="/medias/featureimages/1.jpg" class="responsive-img" alt="《乐业中国·第二季》观影记录">
+                        
+                        <span class="card-title">《乐业中国·第二季》观影记录</span>
+                    </div>
+                </a>
+                <div class="card-content article-content">
+                    <div class="summary block-with-text">
+                        
+                            一部讲“普通工作”的纪录片《乐业中国·第二季》是一部职业观察类纪录片，由上海广播电视台纪录片中心等出品，共四集，分别以“起跑线”“落脚点”“在路上”“志千里”为题，把镜头对准二十多岁到六十多岁的八位普通劳动者。它没有宏大的口号，只是安静地跟
+                        
+                    </div>
+                    <div class="publish-info">
+                            <span class="publish-date">
+                                <i class="far fa-clock fa-fw icon-date"></i>2026-12-22
+                            </span>
+                        <span class="publish-author">
+                            
+                            <i class="fas fa-bookmark fa-fw icon-category"></i>
+                            
+                            <a href="/categories/%E8%A7%82%E5%90%8E%E6%84%9F/" class="post-category">
+                                    观后感
+                                </a>
+                            
+                            
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="card-action article-tags">
+                    
+                    <a href="/tags/%E8%A7%82%E5%90%8E%E6%84%9F/">
+                        <span class="chip bg-color">观后感</span>
+                    </a>
+                    
+                    <a href="/tags/%E7%BA%AA%E5%BD%95%E7%89%87/">
+                        <span class="chip bg-color">纪录片</span>
+                    </a>
+                    
+                </div>
+                
+            </div>
+        </div>
+        
+    </div>
+</article>
+
+</div>
+
+
+
+<!-- 代码块功能依赖 -->
+<script type="text/javascript" src="/libs/codeBlock/codeBlockFuction.js"></script>
+
+
+  <!-- 是否加载使用自带的 prismjs. -->
+  <script type="text/javascript" src="/libs/prism/prism.min.js"></script>
+
+
+<!-- 代码语言 -->
+
+<script type="text/javascript" src="/libs/codeBlock/codeLang.js"></script>
+
+
+<!-- 代码块复制 -->
+
+<script type="text/javascript" src="/libs/codeBlock/codeCopy.js"></script>
+
+
+<!-- 代码块收缩 -->
+
+<script type="text/javascript" src="/libs/codeBlock/codeShrink.js"></script>
+
+
+
+    </div>
+    <div id="toc-aside" class="expanded col l3 hide-on-med-and-down">
+        <div class="toc-widget card" style="background-color: white;">
+            <div class="toc-title"><i class="far fa-list-alt"></i>&nbsp;&nbsp;目录</div>
+            <div id="toc-content"></div>
+        </div>
+    </div>
+</div>
+
+<!-- TOC 悬浮按钮. -->
+
+<div id="floating-toc-btn" class="hide-on-med-and-down">
+    <a class="btn-floating btn-large bg-color">
+        <i class="fas fa-list-ul"></i>
+    </a>
+</div>
+
+
+<script src="/libs/tocbot/tocbot.min.js"></script>
+<script>
+    $(function () {
+        tocbot.init({
+            tocSelector: '#toc-content',
+            contentSelector: '#articleContent',
+            headingsOffset: -($(window).height() * 0.4 - 45),
+            collapseDepth: Number('0'),
+            headingSelector: 'h2, h3, h4'
+        });
+
+        // Set scroll toc fixed.
+        let tocHeight = parseInt($(window).height() * 0.4 - 64);
+        let $tocWidget = $('.toc-widget');
+        $(window).scroll(function () {
+            let scroll = $(window).scrollTop();
+            /* add post toc fixed. */
+            if (scroll > tocHeight) {
+                $tocWidget.addClass('toc-fixed');
+            } else {
+                $tocWidget.removeClass('toc-fixed');
+            }
+        });
 
         
+        /* 修复文章卡片 div 的宽度. */
+        let fixPostCardWidth = function (srcId, targetId) {
+            let srcDiv = $('#' + srcId);
+            if (srcDiv.length === 0) {
+                return;
+            }
 
-          <div class="post-nav">
-            <div class="post-nav-item">
-                <a href="/2026/12/22/%E4%B9%90%E4%B8%9A%E4%B8%AD%E5%9B%BD%E7%AC%AC%E4%BA%8C%E5%AD%A3%E8%A7%82%E5%BD%B1%E8%AE%B0%E5%BD%95/" rel="prev" title="《乐业中国·第二季》观影记录">
-                  <i class="fa fa-angle-left"></i> 《乐业中国·第二季》观影记录
-                </a>
-            </div>
-            <div class="post-nav-item">
-            </div>
-          </div>
-    </footer>
-  </article>
+            let w = srcDiv.width();
+            if (w >= 450) {
+                w = w + 21;
+            } else if (w >= 350 && w < 450) {
+                w = w + 18;
+            } else if (w >= 300 && w < 350) {
+                w = w + 16;
+            } else {
+                w = w + 14;
+            }
+            $('#' + targetId).width(w);
+        };
+
+        // 切换TOC目录展开收缩的相关操作.
+        const expandedClass = 'expanded';
+        let $tocAside = $('#toc-aside');
+        let $mainContent = $('#main-content');
+        $('#floating-toc-btn .btn-floating').click(function () {
+            if ($tocAside.hasClass(expandedClass)) {
+                $tocAside.removeClass(expandedClass).hide();
+                $mainContent.removeClass('l9');
+            } else {
+                $tocAside.addClass(expandedClass).show();
+                $mainContent.addClass('l9');
+            }
+            fixPostCardWidth('artDetail', 'prenext-posts');
+        });
+        
+    });
+</script>
+
+    
+
+</main>
+
+
+
+
+    <footer class="page-footer bg-color">
+    
+
+    <div class="container row center-align"
+         style="margin-bottom: 15px !important;">
+        <div class="col s12 m8 l8 copy-right">
+            Copyright&nbsp;&copy;
+            
+                <span id="year">2026</span>
+            
+            <a href="/about" target="_blank">wze</a>
+            |&nbsp;Powered by&nbsp;<a href="https://hexo.io/" target="_blank">Hexo</a>
+            |&nbsp;Theme&nbsp;<a href="https://github.com/blinkfox/hexo-theme-matery" target="_blank">Matery</a>
+            
+            <br>
+            
+                &nbsp;<i class="fas fa-chart-area"></i>&nbsp;站点总字数:&nbsp;<span
+                        class="white-color">3.8k</span>
+            
+            
+            
+            
+            
+            <br>
+
+            <!-- 运行天数提醒. -->
+            
+                <span id="sitetime"> Loading ...</span>
+                <script>
+                    var calcSiteTime = function () {
+                        var seconds = 1000;
+                        var minutes = seconds * 60;
+                        var hours = minutes * 60;
+                        var days = hours * 24;
+                        var years = days * 365;
+                        var today = new Date();
+                        var startYear = "2026";
+                        var startMonth = "12";
+                        var startDate = "21";
+                        var startHour = "22";
+                        var startMinute = "31";
+                        var startSecond = "0";
+                        var todayYear = today.getFullYear();
+                        var todayMonth = today.getMonth() + 1;
+                        var todayDate = today.getDate();
+                        var todayHour = today.getHours();
+                        var todayMinute = today.getMinutes();
+                        var todaySecond = today.getSeconds();
+                        var t1 = Date.UTC(startYear, startMonth, startDate, startHour, startMinute, startSecond);
+                        var t2 = Date.UTC(todayYear, todayMonth, todayDate, todayHour, todayMinute, todaySecond);
+                        var diff = t2 - t1;
+                        var diffYears = Math.floor(diff / years);
+                        var diffDays = Math.floor((diff / days) - diffYears * 365);
+
+                        // 区分是否有年份.
+                        var language = 'zh-CN';
+                        if (startYear === String(todayYear)) {
+                            document.getElementById("year").innerHTML = todayYear;
+                            var daysTip = 'This site has been running for ' + diffDays + ' days';
+                            if (language === 'zh-CN') {
+                                daysTip = '本站已运行 ' + diffDays + ' 天';
+                            } else if (language === 'zh-HK') {
+                                daysTip = '本站已運行 ' + diffDays + ' 天';
+                            }
+                            document.getElementById("sitetime").innerHTML = daysTip;
+                        } else {
+                            document.getElementById("year").innerHTML = startYear + " - " + todayYear;
+                            var yearsAndDaysTip = 'This site has been running for ' + diffYears + ' years and '
+                                + diffDays + ' days';
+                            if (language === 'zh-CN') {
+                                yearsAndDaysTip = '本站已运行 ' + diffYears + ' 年 ' + diffDays + ' 天';
+                            } else if (language === 'zh-HK') {
+                                yearsAndDaysTip = '本站已運行 ' + diffYears + ' 年 ' + diffDays + ' 天';
+                            }
+                            document.getElementById("sitetime").innerHTML = yearsAndDaysTip;
+                        }
+                    }
+
+                    calcSiteTime();
+                </script>
+            
+            <br>
+            
+        </div>
+        <div class="col s12 m4 l4 social-link ">
+    <a href="https://github.com/1928-sys" class="tooltipped" target="_blank" data-tooltip="访问我的GitHub" data-position="top" data-delay="50">
+        <i class="fab fa-github"></i>
+    </a>
+
+
+
+    <a href="mailto:19298927408@163.com" class="tooltipped" target="_blank" data-tooltip="邮件联系我" data-position="top" data-delay="50">
+        <i class="fas fa-envelope-open"></i>
+    </a>
+
+
+
+
+
+
+
+
+
+
+
+
+
 </div>
-
-
-
-
-
-
-</div>
-  </main>
-
-  <footer class="footer">
-    <div class="footer-inner">
-
-  <div class="copyright">
-    &copy; 
-    <span itemprop="copyrightYear">2026</span>
-    <span class="with-love">
-      <i class="fa fa-heart"></i>
-    </span>
-    <span class="author" itemprop="copyrightHolder">wze</span>
-  </div>
-  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/" rel="noopener" target="_blank">NexT.Gemini</a> 强力驱动
-  </div>
-
     </div>
-  </footer>
+</footer>
 
-  
-  <div class="toggle sidebar-toggle" role="button">
-    <span class="toggle-line"></span>
-    <span class="toggle-line"></span>
-    <span class="toggle-line"></span>
-  </div>
-  <div class="back-to-top" role="button" aria-label="返回顶部">
-    <i class="fa fa-arrow-up fa-lg"></i>
-    <span>0%</span>
-  </div>
-  <div class="reading-progress-bar"></div>
+<div class="progress-bar"></div>
 
-<noscript>
-  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
-</noscript>
+
+    <!-- 搜索遮罩框 -->
+<div id="searchModal" class="modal">
+    <div class="modal-content">
+        <div class="search-header">
+            <span class="title"><i class="fas fa-search"></i>&nbsp;&nbsp;搜索</span>
+            <input type="search" id="searchInput" name="s" placeholder="请输入搜索的关键字"
+                   class="search-input">
+        </div>
+        <div id="searchResult"></div>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var searchFunc = function (path, search_id, content_id) {
+        'use strict';
+        $.ajax({
+            url: path,
+            dataType: "xml",
+            success: function (xmlResponse) {
+                // get the contents from search data
+                var datas = $("entry", xmlResponse).map(function () {
+                    return {
+                        title: $("title", this).text(),
+                        content: $("content", this).text(),
+                        url: $("url", this).text()
+                    };
+                }).get();
+                var $input = document.getElementById(search_id);
+                var $resultContent = document.getElementById(content_id);
+                $input.addEventListener('input', function () {
+                    var str = '<ul class=\"search-result-list\">';
+                    var keywords = this.value.trim().toLowerCase().split(/[\s\-]+/);
+                    $resultContent.innerHTML = "";
+                    if (this.value.trim().length <= 0) {
+                        return;
+                    }
+                    // perform local searching
+                    datas.forEach(function (data) {
+                        var isMatch = true;
+                        var data_title = data.title.trim().toLowerCase();
+                        var data_content = data.content.trim().replace(/<[^>]+>/g, "").toLowerCase();
+                        var data_url = data.url;
+                        data_url = data_url.indexOf('/') === 0 ? data.url : '/' + data_url;
+                        var index_title = -1;
+                        var index_content = -1;
+                        var first_occur = -1;
+                        // only match artiles with not empty titles and contents
+                        if (data_title !== '' && data_content !== '') {
+                            keywords.forEach(function (keyword, i) {
+                                index_title = data_title.indexOf(keyword);
+                                index_content = data_content.indexOf(keyword);
+                                if (index_title < 0 && index_content < 0) {
+                                    isMatch = false;
+                                } else {
+                                    if (index_content < 0) {
+                                        index_content = 0;
+                                    }
+                                    if (i === 0) {
+                                        first_occur = index_content;
+                                    }
+                                }
+                            });
+                        }
+                        // show search results
+                        if (isMatch) {
+                            str += "<li><a href='" + data_url + "' class='search-result-title'>" + data_title + "</a>";
+                            var content = data.content.trim().replace(/<[^>]+>/g, "");
+                            if (first_occur >= 0) {
+                                // cut out 100 characters
+                                var start = first_occur - 20;
+                                var end = first_occur + 80;
+                                if (start < 0) {
+                                    start = 0;
+                                }
+                                if (start === 0) {
+                                    end = 100;
+                                }
+                                if (end > content.length) {
+                                    end = content.length;
+                                }
+                                var match_content = content.substr(start, end);
+                                // highlight all keywords
+                                keywords.forEach(function (keyword) {
+                                    var regS = new RegExp(keyword, "gi");
+                                    match_content = match_content.replace(regS, "<em class=\"search-keyword\">" + keyword + "</em>");
+                                });
+
+                                str += "<p class=\"search-result\">" + match_content + "...</p>"
+                            }
+                            str += "</li>";
+                        }
+                    });
+                    str += "</ul>";
+                    $resultContent.innerHTML = str;
+                });
+            }
+        });
+    };
+
+    searchFunc('/search.xml', 'searchInput', 'searchResult');
+});
+</script>
+
+    <!-- 白天和黑夜主题 -->
+<div class="stars-con">
+    <div id="stars"></div>
+    <div id="stars2"></div>
+    <div id="stars3"></div>  
+</div>
+
+<script>
+    function switchNightMode() {
+        $('<div class="Cuteen_DarkSky"><div class="Cuteen_DarkPlanet"></div></div>').appendTo($('body')),
+        setTimeout(function () {
+            $('body').hasClass('DarkMode') 
+            ? ($('body').removeClass('DarkMode'), localStorage.setItem('isDark', '0'), $('#sum-moon-icon').removeClass("fa-sun").addClass('fa-moon')) 
+            : ($('body').addClass('DarkMode'), localStorage.setItem('isDark', '1'), $('#sum-moon-icon').addClass("fa-sun").removeClass('fa-moon')),
+            
+            setTimeout(function () {
+            $('.Cuteen_DarkSky').fadeOut(1e3, function () {
+                $(this).remove()
+            })
+            }, 2e3)
+        })
+    }
+</script>
+
+    <!-- 回到顶部按钮 -->
+<div id="backTop" class="top-scroll">
+    <a class="btn-floating btn-large waves-effect waves-light" href="#!">
+        <i class="fas fa-arrow-up"></i>
+    </a>
+</div>
+
+
+    <script src="/libs/materialize/materialize.min.js"></script>
+    <script src="/libs/masonry/masonry.pkgd.min.js"></script>
+    <script src="/libs/aos/aos.js"></script>
+    <script src="/libs/scrollprogress/scrollProgress.min.js"></script>
+    <script src="/libs/lightGallery/js/lightgallery-all.min.js"></script>
+    <script src="/js/matery.js"></script>
+
+    
+
+    
+    
+    
+
+    <!-- 雪花特效 -->
+    
+
+    <!-- 鼠标星星特效 -->
+    
+
+    
+
+    <!-- Baidu Analytics -->
+
+    <!-- Baidu Push -->
+
+    
+    <script src="/libs/others/clicklove.js" async="async"></script>
+    
+    
+
+    
+
+    
+
+    <!--腾讯兔小巢-->
+    
+    
+
+    
+
+    
+
+    
+    <script src="/libs/instantpage/instantpage.js" type="module"></script>
+    
 
 </body>
+
 </html>
